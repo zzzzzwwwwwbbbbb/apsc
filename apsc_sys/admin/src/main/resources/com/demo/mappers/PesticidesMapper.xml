@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.demo.mappers.PesticidesMapper">
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.demo.entity.pojo.Pesticides">
+		<!--农药产品id-->
+		<id column="id" property="id"/>
+		<!--名称-->
+		<result column="name" property="name"/>
+		<!--主要成份-->
+		<result column="ingredient" property="ingredient"/>
+		<!--生产批号-->
+		<result column="batch_number" property="batchNumber"/>
+		<!--有效期-->
+		<result column="expiration_date" property="expirationDate"/>
+		<!--单价-->
+		<result column="unit_price" property="unitPrice"/>
+		<!--最低库存警戒-->
+		<result column="min_stock_leve" property="minStockLeve"/>
+		<!--分类Id-->
+		<result column="category" property="category"/>
+		<!--使用说明-->
+		<result column="use_instruction" property="useInstruction"/>
+		<!--图片地址-->
+		<result column="avatar" property="avatar"/>
+
+		<result column="category_name" property="categoryName"/>
+
+		<result column="quntity" property="quntity"/>
+
+
+		<result column="create_id" property="createId"/>
+
+	</resultMap>
+
+	<!--通用sql查询-->
+	<sql id="base_column_list">
+		id,name,category_name,ingredient,batch_number,expiration_date,unit_price,min_stock_leve,category,use_instruction,avatar,quntity,category_name,create_id
+	</sql>
+
+	<!--基础查询条件-->
+	<sql id="base_query_condition">
+		<if test="query.id !=null">
+			and id=#{query.id}
+		</if>
+		<if test="query.name !=null and query.name!=''">
+			and name=#{query.name}
+		</if>
+		<if test="query.ingredient !=null and query.ingredient!=''">
+			and ingredient=#{query.ingredient}
+		</if>
+		<if test="query.batchNumber !=null and query.batchNumber!=''">
+			and batch_number=#{query.batchNumber}
+		</if>
+		<if test="query.expirationDate !=null">
+			and expiration_date=#{query.expirationDate}
+		</if>
+		<if test="query.unitPrice !=null">
+			and unit_price=#{query.unitPrice}
+		</if>
+		<if test="query.minStockLeve !=null">
+			and min_stock_leve=#{query.minStockLeve}
+		</if>
+		<if test="query.category !=null">
+			and category=#{query.category}
+		</if>
+		<if test="query.useInstruction !=null and query.useInstruction!=''">
+			and use_instruction=#{query.useInstruction}
+		</if>
+		<if test="query.avatar !=null and query.avatar!=''">
+			and avatar=#{query.avatar}
+		</if>
+		<if test="query.createId !=null and query.createId!=''">
+			and create_id=#{query.createId}
+		</if>
+	</sql>
+
+	<!--扩展的查询条件-->
+	<sql id="base_query_condition_extend">
+		<if test="query.nameFuzzy !=null and query.nameFuzzy !=''">
+			 and name like concat('%',#{query.nameFuzzy},'%')
+		</if>
+		<if test="query.ingredientFuzzy !=null and query.ingredientFuzzy !=''">
+			 and ingredient like concat('%',#{query.ingredientFuzzy},'%')
+		</if>
+		<if test="query.batchNumberFuzzy !=null and query.batchNumberFuzzy !=''">
+			 and batch_number like concat('%',#{query.batchNumberFuzzy},'%')
+		</if>
+		<if test="query.expirationDateStart !=null and query.expirationDateStart !=''">
+			<![CDATA[ and expiration_date>=str_to_date(#{query.expirationDateStart},'%Y-%m-%d') ]]>
+		</if>
+		<if test="query.expirationDateEnd !=null and query.expirationDateEnd !=''">
+			<![CDATA[ and expiration_date < date_sub(str_to_date(#{query.expirationDateEnd},'%Y-%m-%d'),interval-1 day) ]]>
+		</if>
+		<if test="query.useInstructionFuzzy !=null and query.useInstructionFuzzy !=''">
+			 and use_instruction like concat('%',#{query.useInstructionFuzzy},'%')
+		</if>
+		<if test="query.avatarFuzzy !=null and query.avatarFuzzy !=''">
+			 and avatar like concat('%',#{query.avatarFuzzy},'%')
+		</if>
+
+	</sql>
+
+	<!--通用查询条件-->
+	<sql id="query_condition">
+		<where>
+			<include refid="base_query_condition"/>
+			<include refid="base_query_condition_extend"/>
+		</where>
+	</sql>
+
+	<!--查询列表-->
+	<select id="selectList" resultMap="base_result_map">
+		SELECT
+		<include refid="base_column_list"/>
+		FROM pesticides
+		<include refid="query_condition"/>
+		<if test="query.orderBy!=null">
+            order by ${query.orderBy}
+        </if>
+		<if test="query.simplePage!=null">
+            limit #{query.simplePage.start},#{query.simplePage.end}
+        </if>
+	</select>
+
+	<!--查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer">
+		SELECT COUNT(1)
+		FROM pesticides
+		<include refid="query_condition"/>
+	</select>
+
+	<!--插入 (匹配有值的字段)-->
+	<insert id="insert" parameterType="com.demo.entity.pojo.Pesticides" >
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+			select LAST_INSERT_ID()
+		</selectKey>
+		INSERT INTO
+		pesticides
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				id,
+			</if>
+			<if test="bean.name!=null">
+				name,
+			</if>
+
+			<if test="bean.ingredient!=null">
+				ingredient,
+			</if>
+			<if test="bean.batchNumber!=null">
+				batch_number,
+			</if>
+			<if test="bean.expirationDate!=null">
+				expiration_date,
+			</if>
+			<if test="bean.unitPrice!=null">
+				unit_price,
+			</if>
+			<if test="bean.minStockLeve!=null">
+				min_stock_leve,
+			</if>
+			<if test="bean.category!=null">
+				category,
+			</if>
+			<if test="bean.useInstruction!=null">
+				use_instruction,
+			</if>
+			<if test="bean.avatar!=null">
+				avatar,
+			</if>
+			<if test="bean.quntity!=null">
+				quntity,
+			</if>
+			<if test="bean.categoryName!=null">
+				category_name,
+			</if>
+			<if test="bean.createId!=null">
+				create_id,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				#{bean.id},
+			</if>
+			<if test="bean.name!=null">
+				#{bean.name},
+			</if>
+			<if test="bean.ingredient!=null">
+				#{bean.ingredient},
+			</if>
+
+			<if test="bean.batchNumber!=null">
+				#{bean.batchNumber},
+			</if>
+			<if test="bean.expirationDate!=null">
+				#{bean.expirationDate},
+			</if>
+			<if test="bean.unitPrice!=null">
+				#{bean.unitPrice},
+			</if>
+			<if test="bean.minStockLeve!=null">
+				#{bean.minStockLeve},
+			</if>
+			<if test="bean.category!=null">
+				#{bean.category},
+			</if>
+			<if test="bean.useInstruction!=null">
+				#{bean.useInstruction},
+			</if>
+			<if test="bean.avatar!=null">
+				#{bean.avatar},
+			</if>
+			<if test="bean.quntity!=null">
+				#{bean.quntity},
+			</if>
+			<if test="bean.categoryName!=null">
+				#{bean.categoryName},
+			</if>
+			<if test="bean.createId!=null">
+				#{bean.createId},
+			</if>
+		</trim>
+	</insert>
+
+	<!--插入或者更新 (匹配有值的字段)-->
+	<insert id="insertOrUpdate" parameterType="com.demo.entity.pojo.Pesticides">
+		INSERT INTO
+		pesticides
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				id,
+			</if>
+			<if test="bean.name!=null">
+				name,
+			</if>
+			<if test="bean.ingredient!=null">
+				ingredient,
+			</if>
+			<if test="bean.batchNumber!=null">
+				batch_number,
+			</if>
+			<if test="bean.expirationDate!=null">
+				expiration_date,
+			</if>
+			<if test="bean.unitPrice!=null">
+				unit_price,
+			</if>
+			<if test="bean.minStockLeve!=null">
+				min_stock_leve,
+			</if>
+			<if test="bean.category!=null">
+				category,
+			</if>
+			<if test="bean.useInstruction!=null">
+				use_instruction,
+			</if>
+			<if test="bean.avatar!=null">
+				avatar,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				#{bean.id},
+			</if>
+			<if test="bean.name!=null">
+				#{bean.name},
+			</if>
+			<if test="bean.ingredient!=null">
+				#{bean.ingredient},
+			</if>
+			<if test="bean.batchNumber!=null">
+				#{bean.batchNumber},
+			</if>
+			<if test="bean.expirationDate!=null">
+				#{bean.expirationDate},
+			</if>
+			<if test="bean.unitPrice!=null">
+				#{bean.unitPrice},
+			</if>
+			<if test="bean.minStockLeve!=null">
+				#{bean.minStockLeve},
+			</if>
+			<if test="bean.category!=null">
+				#{bean.category},
+			</if>
+			<if test="bean.useInstruction!=null">
+				#{bean.useInstruction},
+			</if>
+			<if test="bean.avatar!=null">
+				#{bean.avatar},
+			</if>
+		</trim>
+		on DUPLICATE key update
+		<trim prefix=" " suffix="" suffixOverrides=",">
+			<if test="bean.name!=null">
+				name =values(name),
+			</if>
+			<if test="bean.ingredient!=null">
+				ingredient =values(ingredient),
+			</if>
+			<if test="bean.batchNumber!=null">
+				batch_number =values(batch_number),
+			</if>
+			<if test="bean.expirationDate!=null">
+				expiration_date =values(expiration_date),
+			</if>
+			<if test="bean.unitPrice!=null">
+				unit_price =values(unit_price),
+			</if>
+			<if test="bean.minStockLeve!=null">
+				min_stock_leve =values(min_stock_leve),
+			</if>
+			<if test="bean.category!=null">
+				category =values(category),
+			</if>
+			<if test="bean.useInstruction!=null">
+				use_instruction =values(use_instruction),
+			</if>
+			<if test="bean.avatar!=null">
+				avatar =values(avatar),
+			</if>
+		</trim>
+	</insert>
+
+	<!--添加 (批量插入)-->
+	<insert id="insertBatch" parameterType="com.demo.entity.pojo.Pesticides">
+		insert into pesticides(id,name,ingredient,batch_number,expiration_date,unit_price,min_stock_leve,category,use_instruction,avatar) values
+		<foreach collection="list" item="item" separator=","  >
+			(#{item.id},#{item.name},#{item.ingredient},#{item.batchNumber},#{item.expirationDate},#{item.unitPrice},#{item.minStockLeve},#{item.category},#{item.useInstruction},#{item.avatar})
+		</foreach>
+	</insert>
+
+	<!--批量插入或者更新-->
+	<insert id="insertOrUpdateBatch" parameterType="com.demo.entity.pojo.Pesticides">
+		insert into pesticides(id,name,ingredient,batch_number,expiration_date,unit_price,min_stock_leve,category,use_instruction,avatar) values
+		<foreach collection="list" item="item" separator="," >
+			(#{item.id},#{item.name},#{item.ingredient},#{item.batchNumber},#{item.expirationDate},#{item.unitPrice},#{item.minStockLeve},#{item.category},#{item.useInstruction},#{item.avatar})
+		</foreach>
+		on DUPLICATE KEY update
+		id=values(id),name=values(name),ingredient=values(ingredient),batch_number=values(batch_number),expiration_date=values(expiration_date),unit_price=values(unit_price),min_stock_leve=values(min_stock_leve),category=values(category),use_instruction=values(use_instruction),avatar=values(avatar)
+	</insert>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		delete from pesticides
+		<include refid="query_condition"/>
+	</delete>
+
+
+	<!--根据Id查询-->
+	<select id="selectById" resultMap="base_result_map">
+		select <include refid="base_column_list"/>  from pesticides where id=#{id}
+	</select>
+
+	<!--根据"Id更新-->
+	<update id="updateById" parameterType="com.demo.entity.pojo.Pesticides">
+		update pesticides
+		<set>
+			<if test="bean.id!=null">
+				id = #{bean.id},
+			</if>
+			<if test="bean.name!=null">
+				name = #{bean.name},
+			</if>
+
+			<if test="bean.ingredient!=null">
+				ingredient = #{bean.ingredient},
+			</if>
+			<if test="bean.batchNumber!=null">
+				batch_number = #{bean.batchNumber},
+			</if>
+			<if test="bean.expirationDate!=null">
+				expiration_date = #{bean.expirationDate},
+			</if>
+			<if test="bean.unitPrice!=null">
+				unit_price = #{bean.unitPrice},
+			</if>
+			<if test="bean.minStockLeve!=null">
+				min_stock_leve = #{bean.minStockLeve},
+			</if>
+			<if test="bean.category!=null">
+				category = #{bean.category},
+			</if>
+			<if test="bean.useInstruction!=null">
+				use_instruction = #{bean.useInstruction},
+			</if>
+			<if test="bean.avatar!=null">
+				avatar = #{bean.avatar},
+			</if>
+			<if test="bean.quntity!=null">
+				quntity = #{bean.quntity},
+			</if>
+			<if test="bean.categoryName!=null">
+				category_name = #{bean.categoryName},
+			</if>
+
+			<if test="bean.createId!=null">
+				create_id = #{bean.createId},
+			</if>
+		</set>
+		where id=#{id}
+	</update>
+	<!--根据"Id删除-->
+	<delete id="deleteById">
+		delete from pesticides where id=#{id}
+	</delete>
+</mapper>

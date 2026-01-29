@@ -1,0 +1,574 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.demo.mappers.PurchaseRecordsMapper">
+    <!--实体映射-->
+    <resultMap id="base_result_map" type="com.demo.entity.pojo.PurchaseRecords">
+        <!--主键id-->
+        <id column="id" property="id"/>
+        <!--农药信息表的外键-->
+        <result column="pesticide_id" property="pesticideId"/>
+        <!--农户账户-->
+        <result column="farmer_id" property="farmerId"/>
+        <!--购买数量-->
+        <result column="quantity" property="quantity"/>
+        <!--购买日期-->
+        <result column="purchase_date" property="purchaseDate"/>
+        <!--发票编号-->
+        <result column="invoice_number" property="invoiceNumber"/>
+        <!--金额-->
+        <result column="total_amount" property="totalAmount"/>
+        <!--备注-->
+        <result column="remark" property="remark"/>
+        <!--创建时间-->
+        <result column="create_time" property="createTime"/>
+        <!--0：未支付 1：已完成-->
+        <result column="status" property="status"/>
+
+        <result column="farmer_name" property="farmerName"/>
+
+        <result column="farmer_phone" property="farmerPhone"/>
+
+        <result column="pesticide_name" property="pesticideName"/>
+
+        <result column="create_id" property="createId"/>
+
+
+    </resultMap>
+
+    <!--通用sql查询-->
+    <sql id="base_column_list">
+        id,pesticide_id,farmer_id,quantity,purchase_date,invoice_number,total_amount,remark,create_time,status,farmer_name,farmer_phone,pesticide_name,create_id
+    </sql>
+
+    <!--基础查询条件-->
+    <sql id="base_query_condition">
+        <if test="query.id !=null">
+            and id=#{query.id}
+        </if>
+        <if test="query.pesticideId !=null">
+            and pesticide_id=#{query.pesticideId}
+        </if>
+        <if test="query.farmerId !=null and query.farmerId!=''">
+            and farmer_id=#{query.farmerId}
+        </if>
+        <if test="query.quantity !=null">
+            and quantity=#{query.quantity}
+        </if>
+        <if test="query.purchaseDate !=null">
+            and purchase_date=#{query.purchaseDate}
+        </if>
+        <if test="query.invoiceNumber !=null and query.invoiceNumber!=''">
+            and invoice_number=#{query.invoiceNumber}
+        </if>
+        <if test="query.totalAmount !=null">
+            and total_amount=#{query.totalAmount}
+        </if>
+        <if test="query.remark !=null and query.remark!=''">
+            and remark=#{query.remark}
+        </if>
+        <if test="query.createTime !=null">
+            and create_time=#{query.createTime}
+        </if>
+        <if test="query.status !=null">
+            and status=#{query.status}
+        </if>
+        <if test="query.farmerName !=null">
+            and farmer_name=#{query.farmerName}
+        </if>
+        <if test="query.farmerPhone !=null">
+            and farmer_phone=#{query.farmerPhone}
+        </if>
+        <if test="query.pesticideName !=null">
+            and pesticide_name=#{query.pesticideName}
+        </if>
+        <if test="query.createId !=null">
+            and create_id=#{query.createId}
+        </if>
+    </sql>
+
+    <!--扩展的查询条件-->
+    <sql id="base_query_condition_extend">
+        <if test="query.farmerIdFuzzy !=null and query.farmerIdFuzzy !=''">
+            and farmer_id like concat('%',#{query.farmerIdFuzzy},'%')
+        </if>
+        <if test="query.purchaseDateStart !=null and query.purchaseDateStart !=''">
+            <![CDATA[ and purchase_date>=str_to_date(#{query.purchaseDateStart},'%Y-%m-%d') ]]>
+        </if>
+        <if test="query.purchaseDateEnd !=null and query.purchaseDateEnd !=''">
+            <![CDATA[ and purchase_date < date_sub(str_to_date(#{query.purchaseDateEnd},'%Y-%m-%d'),interval-1 day) ]]>
+        </if>
+        <if test="query.invoiceNumberFuzzy !=null and query.invoiceNumberFuzzy !=''">
+            and invoice_number like concat('%',#{query.invoiceNumberFuzzy},'%')
+        </if>
+        <if test="query.remarkFuzzy !=null and query.remarkFuzzy !=''">
+            and remark like concat('%',#{query.remarkFuzzy},'%')
+        </if>
+        <if test="query.createTimeStart !=null and query.createTimeStart !=''">
+            <![CDATA[ and create_time>=str_to_date(#{query.createTimeStart},'%Y-%m-%d') ]]>
+        </if>
+        <if test="query.createTimeEnd !=null and query.createTimeEnd !=''">
+            <![CDATA[ and create_time < date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval-1 day) ]]>
+        </if>
+
+        <if test="query.farmerNameFuzzy !=null and query.farmerNameFuzzy !=''">
+            and farmer_name like concat('%',#{query.farmerNameFuzzy},'%')
+        </if>
+        <if test="query.farmerPhoneFuzzy !=null and query.farmerPhoneFuzzy !=''">
+            and farmer_phone like concat('%',#{query.farmerPhoneFuzzy},'%')
+        </if>
+
+    </sql>
+
+    <!--通用查询条件-->
+    <sql id="query_condition">
+        <where>
+            <include refid="base_query_condition"/>
+            <include refid="base_query_condition_extend"/>
+        </where>
+    </sql>
+
+    <!--查询列表-->
+    <select id="selectList" resultMap="base_result_map">
+        SELECT
+        <include refid="base_column_list"/>
+        FROM purchase_records
+        <include refid="query_condition"/>
+        <if test="query.orderBy!=null">
+            order by ${query.orderBy}
+        </if>
+        <if test="query.simplePage!=null">
+            limit #{query.simplePage.start},#{query.simplePage.end}
+        </if>
+    </select>
+
+    <!--查询数量-->
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM purchase_records
+        <include refid="query_condition"/>
+    </select>
+
+    <!--插入 (匹配有值的字段)-->
+    <insert id="insert" parameterType="com.demo.entity.pojo.PurchaseRecords">
+
+        INSERT INTO
+        purchase_records
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bean.id!=null">
+                id,
+            </if>
+            <if test="bean.pesticideId!=null">
+                pesticide_id,
+            </if>
+            <if test="bean.farmerId!=null">
+                farmer_id,
+            </if>
+            <if test="bean.quantity!=null">
+                quantity,
+            </if>
+            <if test="bean.purchaseDate!=null">
+                purchase_date,
+            </if>
+            <if test="bean.invoiceNumber!=null">
+                invoice_number,
+            </if>
+            <if test="bean.totalAmount!=null">
+                total_amount,
+            </if>
+            <if test="bean.remark!=null">
+                remark,
+            </if>
+            <if test="bean.createTime!=null">
+                create_time,
+            </if>
+            <if test="bean.status!=null">
+                status,
+            </if>
+            <if test="bean.farmerName!=null">
+                farmer_name,
+            </if>
+            <if test="bean.farmerPhone!=null">
+                farmer_phone,
+            </if>
+            <if test="bean.pesticideName!=null">
+                pesticide_name,
+            </if>
+            <if test="bean.createId!=null">
+                create_id,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bean.id!=null">
+                #{bean.id},
+            </if>
+            <if test="bean.pesticideId!=null">
+                #{bean.pesticideId},
+            </if>
+            <if test="bean.farmerId!=null">
+                #{bean.farmerId},
+            </if>
+            <if test="bean.quantity!=null">
+                #{bean.quantity},
+            </if>
+            <if test="bean.purchaseDate!=null">
+                #{bean.purchaseDate},
+            </if>
+            <if test="bean.invoiceNumber!=null">
+                #{bean.invoiceNumber},
+            </if>
+            <if test="bean.totalAmount!=null">
+                #{bean.totalAmount},
+            </if>
+            <if test="bean.remark!=null">
+                #{bean.remark},
+            </if>
+            <if test="bean.createTime!=null">
+                #{bean.createTime},
+            </if>
+            <if test="bean.status!=null">
+                #{bean.status},
+            </if>
+            <if test="bean.farmerName!=null">
+                #{bean.farmerName},
+            </if>
+            <if test="bean.farmerPhone!=null">
+                #{bean.farmerPhone},
+            </if>
+            <if test="bean.pesticideName!=null">
+                #{bean.pesticideName},
+            </if>
+            <if test="bean.createId!=null">
+                #{bean.createId},
+            </if>
+        </trim>
+    </insert>
+
+    <!--插入或者更新 (匹配有值的字段)-->
+    <insert id="insertOrUpdate" parameterType="com.demo.entity.pojo.PurchaseRecords">
+        INSERT INTO
+        purchase_records
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bean.id!=null">
+                id,
+            </if>
+            <if test="bean.pesticideId!=null">
+                pesticide_id,
+            </if>
+            <if test="bean.farmerId!=null">
+                farmer_id,
+            </if>
+            <if test="bean.quantity!=null">
+                quantity,
+            </if>
+            <if test="bean.purchaseDate!=null">
+                purchase_date,
+            </if>
+            <if test="bean.invoiceNumber!=null">
+                invoice_number,
+            </if>
+            <if test="bean.totalAmount!=null">
+                total_amount,
+            </if>
+            <if test="bean.remark!=null">
+                remark,
+            </if>
+            <if test="bean.createTime!=null">
+                create_time,
+            </if>
+            <if test="bean.status!=null">
+                status,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bean.id!=null">
+                #{bean.id},
+            </if>
+            <if test="bean.pesticideId!=null">
+                #{bean.pesticideId},
+            </if>
+            <if test="bean.farmerId!=null">
+                #{bean.farmerId},
+            </if>
+            <if test="bean.quantity!=null">
+                #{bean.quantity},
+            </if>
+            <if test="bean.purchaseDate!=null">
+                #{bean.purchaseDate},
+            </if>
+            <if test="bean.invoiceNumber!=null">
+                #{bean.invoiceNumber},
+            </if>
+            <if test="bean.totalAmount!=null">
+                #{bean.totalAmount},
+            </if>
+            <if test="bean.remark!=null">
+                #{bean.remark},
+            </if>
+            <if test="bean.createTime!=null">
+                #{bean.createTime},
+            </if>
+            <if test="bean.status!=null">
+                #{bean.status},
+            </if>
+        </trim>
+        on DUPLICATE key update
+        <trim prefix=" " suffix="" suffixOverrides=",">
+            <if test="bean.pesticideId!=null">
+                pesticide_id =values(pesticide_id),
+            </if>
+            <if test="bean.farmerId!=null">
+                farmer_id =values(farmer_id),
+            </if>
+            <if test="bean.quantity!=null">
+                quantity =values(quantity),
+            </if>
+            <if test="bean.purchaseDate!=null">
+                purchase_date =values(purchase_date),
+            </if>
+            <if test="bean.invoiceNumber!=null">
+                invoice_number =values(invoice_number),
+            </if>
+            <if test="bean.totalAmount!=null">
+                total_amount =values(total_amount),
+            </if>
+            <if test="bean.remark!=null">
+                remark =values(remark),
+            </if>
+            <if test="bean.createTime!=null">
+                create_time =values(create_time),
+            </if>
+            <if test="bean.status!=null">
+                status =values(status),
+            </if>
+        </trim>
+    </insert>
+
+    <!--添加 (批量插入)-->
+    <insert id="insertBatch" parameterType="com.demo.entity.pojo.PurchaseRecords">
+        insert into
+        purchase_records(id,pesticide_id,farmer_id,quantity,purchase_date,invoice_number,total_amount,remark,create_time,status)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id},#{item.pesticideId},#{item.farmerId},#{item.quantity},#{item.purchaseDate},#{item.invoiceNumber},#{item.totalAmount},#{item.remark},#{item.createTime},#{item.status})
+        </foreach>
+    </insert>
+
+    <!--批量插入或者更新-->
+    <insert id="insertOrUpdateBatch" parameterType="com.demo.entity.pojo.PurchaseRecords">
+        insert into
+        purchase_records(id,pesticide_id,farmer_id,quantity,purchase_date,invoice_number,total_amount,remark,create_time,status)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id},#{item.pesticideId},#{item.farmerId},#{item.quantity},#{item.purchaseDate},#{item.invoiceNumber},#{item.totalAmount},#{item.remark},#{item.createTime},#{item.status})
+        </foreach>
+        on DUPLICATE KEY update
+        id=values(id),pesticide_id=values(pesticide_id),farmer_id=values(farmer_id),quantity=values(quantity),purchase_date=values(purchase_date),invoice_number=values(invoice_number),total_amount=values(total_amount),remark=values(remark),create_time=values(create_time),status=values(status)
+    </insert>
+
+    <!--多条件删除-->
+    <delete id="deleteByParam">
+        delete from purchase_records
+        <include refid="query_condition"/>
+    </delete>
+
+
+    <!--根据Id查询-->
+    <select id="selectById" resultMap="base_result_map">
+        select
+        <include refid="base_column_list"/>
+        from purchase_records where id=#{id}
+    </select>
+
+    <!--根据"Id更新-->
+    <update id="updateById" parameterType="com.demo.entity.pojo.PurchaseRecords">
+        update purchase_records
+        <set>
+            <if test="bean.id!=null">
+                id = #{bean.id},
+            </if>
+            <if test="bean.pesticideId!=null">
+                pesticide_id = #{bean.pesticideId},
+            </if>
+            <if test="bean.farmerId!=null">
+                farmer_id = #{bean.farmerId},
+            </if>
+            <if test="bean.quantity!=null">
+                quantity = #{bean.quantity},
+            </if>
+            <if test="bean.purchaseDate!=null">
+                purchase_date = #{bean.purchaseDate},
+            </if>
+            <if test="bean.invoiceNumber!=null">
+                invoice_number = #{bean.invoiceNumber},
+            </if>
+            <if test="bean.totalAmount!=null">
+                total_amount = #{bean.totalAmount},
+            </if>
+
+            <if test="bean.remark!=null">
+                remark = #{bean.remark},
+            </if>
+            <if test="bean.createTime!=null">
+                create_time = #{bean.createTime},
+            </if>
+            <if test="bean.status!=null">
+                status = #{bean.status},
+            </if>
+            <if test="bean.farmerName!=null">
+                farmer_name = #{bean.farmerName},
+            </if>
+            <if test="bean.farmerPhone!=null">
+                farmer_phone = #{bean.farmerPhone},
+            </if>
+            <if test="bean.pesticideName!=null">
+                pesticide_name = #{bean.pesticideName},
+            </if>
+            <if test="bean.createId!=null">
+                create_id = #{bean.createId},
+            </if>
+        </set>
+        where id=#{id}
+    </update>
+    <!--根据"Id删除-->
+    <delete id="deleteById">
+        delete from purchase_records where id=#{id}
+    </delete>
+
+    <select id="selectQuarterSales" resultType="com.demo.entity.dto.QuarterData" parameterType="Integer">
+        SELECT YEAR(purchase_date) AS saleYear, QUARTER(purchase_date) AS saleQuarter, SUM(total_amount) AS totalSales,create_id as createId
+        FROM purchase_records
+        GROUP BY saleYear, saleQuarter,createId
+        HAVING saleYear=#{year} and createId=#{createId}
+    </select>
+
+
+    <resultMap id="StatisticsResultMap" type="com.demo.entity.dto.StatisticsDataDto">
+        <result property="statisticsName" column="statisticsName"/>
+        <collection property="listData" ofType="com.demo.entity.dto.MonthData">
+            <result property="month" column="saleMonth"/>
+            <result property="totalSales" column="totalSales"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectMonthSales" resultMap="StatisticsResultMap" parameterType="Integer">
+        SELECT
+        p.category_name as statisticsName,
+        YEAR(pr.purchase_date) AS saleYear,
+        MONTH(pr.purchase_date) AS saleMonth,
+        pr.create_id  as createId,
+        SUM(pr.quantity * p.unit_price) AS totalSales
+        FROM purchase_records pr
+        JOIN pesticides p ON pr.pesticide_id = p.id
+        GROUP BY p.category_name, YEAR(pr.purchase_date), MONTH(pr.purchase_date),createId
+        HAVING saleYear=#{year} AND createId=#{createId}
+        ORDER BY p.category_name, saleYear, saleMonth;
+
+        <!--		SELECT-->
+        <!--		p.category_name AS statisticsName,-->
+        <!--		GROUP_CONCAT(YEAR(pr.purchase_date) SEPARATOR ',') AS years,-->
+        <!--		GROUP_CONCAT(MONTH(pr.purchase_date) SEPARATOR ',') AS months,-->
+        <!--		GROUP_CONCAT(SUM(pr.quantity * p.unit_price) SEPARATOR ',') AS totalSales-->
+        <!--		FROM purchase_records pr-->
+        <!--		JOIN pesticides p ON pr.pesticide_id = p.id-->
+        <!--		WHERE YEAR(pr.purchase_date) = #{year}-->
+        <!--		GROUP BY p.category_name-->
+        <!--		ORDER BY p.category_name-->
+    </select>
+
+    <resultMap id="StatisticsResultMapWeek" type="com.demo.entity.dto.StatisticsDataDto">
+        <result property="statisticsName" column="pesticideName"/>
+        <collection property="weekData" ofType="com.demo.entity.dto.WeekData">
+            <result property="week" column="saleWeek"/>
+            <result property="totalSales" column="totalSold"/>
+        </collection>
+    </resultMap>
+    <select id="selectWeekSale" resultMap="StatisticsResultMapWeek">
+
+        <!--高版本查询-->
+        <!--		WITH product_info AS (-->
+        <!--		SELECT-->
+        <!--		p.id,-->
+        <!--		p.category_name AS categoryName,-->
+        <!--		p.name AS pesticideName,-->
+        <!--		p.quntity AS stock_quantity-->
+        <!--		FROM-->
+        <!--		pesticides p-->
+        <!--		),-->
+
+        <!--		weekly_sales AS (-->
+        <!--		SELECT-->
+        <!--		pr.pesticide_id,-->
+        <!--		YEAR(pr.purchase_date) AS sale_year,-->
+        <!--		WEEK(pr.purchase_date) AS saleWeek,-->
+        <!--		SUM(pr.quantity) AS totalSold-->
+        <!--		FROM-->
+        <!--		purchase_records pr-->
+
+        <!--		GROUP BY-->
+        <!--		pr.pesticide_id,-->
+        <!--		YEAR(pr.purchase_date),-->
+        <!--		WEEK(pr.purchase_date)-->
+        <!--		)-->
+
+        <!--		SELECT-->
+        <!--		pi.categoryName, &#45;&#45; 分类名称-->
+        <!--		pi.pesticideName, &#45;&#45; 农药名称-->
+        <!--		ws.sale_year, &#45;&#45; 销售年份-->
+        <!--		ws.saleWeek, &#45;&#45; 销售周数-->
+        <!--		COALESCE(ws.totalSold, 0) AS totalSold, &#45;&#45; 当周的总销售量-->
+        <!--		pi.stock_quantity &#45;&#45; 库存量-->
+        <!--		FROM-->
+        <!--		product_info pi-->
+        <!--		LEFT JOIN-->
+        <!--		weekly_sales ws ON pi.id = ws.pesticide_id-->
+        <!--		WHERE ws.sale_year=#{year}-->
+        <!--		AND  pi.categoryName=#{categoryName}-->
+
+        <!--		ORDER BY-->
+        <!--		pi.categoryName, &#45;&#45; 按分类名称排序-->
+        <!--		pi.pesticideName, &#45;&#45; 按农药名称排序-->
+        <!--		ws.sale_year, &#45;&#45; 按销售年份排序-->
+        <!--		ws.saleWeek; &#45;&#45; 按销售周数排序-->
+
+        SELECT
+        pi.categoryName, -- 分类名称
+        pi.pesticideName, -- 农药名称
+        ws.sale_year, -- 销售年份
+        ws.saleWeek, -- 销售周数
+        ws.createId,
+        COALESCE(ws.totalSold, 0) AS totalSold, -- 当周的总销售量
+        pi.stock_quantity -- 库存量
+        FROM
+        (SELECT
+        p.id,
+        p.category_name AS categoryName,
+        p.name AS pesticideName,
+        p.quntity AS stock_quantity
+        FROM
+        pesticides p) pi
+        LEFT JOIN
+        (SELECT
+        pr.pesticide_id,
+        YEAR(pr.purchase_date) AS sale_year,
+        WEEK(pr.purchase_date) AS saleWeek,
+        pr.create_id as createId,
+        SUM(pr.quantity) AS totalSold
+        FROM
+        purchase_records pr
+        GROUP BY
+        pr.pesticide_id,
+        createId,
+        YEAR(pr.purchase_date),
+        WEEK(pr.purchase_date)) ws
+        ON pi.id = ws.pesticide_id
+        WHERE ws.sale_year=#{year}
+        AND pi.categoryName=#{categoryName}
+        AND ws.createId=#{createId}
+        ORDER BY
+        pi.categoryName, -- 按分类名称排序
+        pi.pesticideName, -- 按农药名称排序
+        ws.sale_year, -- 按销售年份排序
+        ws.saleWeek; -- 按销售周数排序
+    </select>
+</mapper>

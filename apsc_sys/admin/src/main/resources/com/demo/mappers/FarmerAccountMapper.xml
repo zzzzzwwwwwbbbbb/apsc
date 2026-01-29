@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.demo.mappers.FarmerAccountMapper">
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.demo.entity.pojo.FarmerAccount">
+		<!--用户ID-->
+		<id column="user_id" property="userId"/>
+		<!--昵称-->
+		<result column="name" property="name"/>
+		<!--性别 0:女 1:男-->
+		<result column="sex" property="sex"/>
+		<!--电话号码-->
+		<result column="phone" property="phone"/>
+		<!--家庭地址-->
+		<result column="location" property="location"/>
+		<!--总金额-->
+		<result column="total_amount" property="totalAmount"/>
+		<result column="create_id" property="createId"/>
+
+	</resultMap>
+
+	<!--通用sql查询-->
+	<sql id="base_column_list">
+		user_id,name,sex,phone,location,total_amount,create_id
+	</sql>
+
+	<!--基础查询条件-->
+	<sql id="base_query_condition">
+		<if test="query.userId !=null">
+			and user_id=#{query.userId}
+		</if>
+		<if test="query.name !=null and query.name!=''">
+			and name=#{query.name}
+		</if>
+		<if test="query.sex !=null">
+			and sex=#{query.sex}
+		</if>
+		<if test="query.phone !=null and query.phone!=''">
+			and phone=#{query.phone}
+		</if>
+		<if test="query.location !=null and query.location!=''">
+			and location=#{query.location}
+		</if>
+		<if test="query.totalAmount !=null">
+			and total_amount &lt;  #{query.totalAmount}
+		</if>
+		<if test="query.createId !=null">
+			and create_id=#{query.createId}
+		</if>
+	</sql>
+
+	<!--扩展的查询条件-->
+	<sql id="base_query_condition_extend">
+		<if test="query.nameFuzzy !=null and query.nameFuzzy !=''">
+			 and name like concat('%',#{query.nameFuzzy},'%')
+		</if>
+		<if test="query.phoneFuzzy !=null and query.phoneFuzzy !=''">
+			 and phone like concat('%',#{query.phoneFuzzy},'%')
+		</if>
+		<if test="query.locationFuzzy !=null and query.locationFuzzy !=''">
+			 and location like concat('%',#{query.locationFuzzy},'%')
+		</if>
+
+	</sql>
+
+	<!--通用查询条件-->
+	<sql id="query_condition">
+		<where>
+			<include refid="base_query_condition"/>
+			<include refid="base_query_condition_extend"/>
+		</where>
+	</sql>
+
+	<!--查询列表-->
+	<select id="selectList" resultMap="base_result_map">
+		SELECT
+		<include refid="base_column_list"/>
+		FROM farmer_account
+		<include refid="query_condition"/>
+		<if test="query.orderBy!=null">
+            order by ${query.orderBy}
+        </if>
+		<if test="query.simplePage!=null">
+            limit #{query.simplePage.start},#{query.simplePage.end}
+        </if>
+	</select>
+
+	<!--查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer">
+		SELECT COUNT(1)
+		FROM farmer_account
+		<include refid="query_condition"/>
+	</select>
+
+	<!--插入 (匹配有值的字段)-->
+	<insert id="insert" parameterType="com.demo.entity.pojo.FarmerAccount">
+		<selectKey keyProperty="bean.userId" resultType="Integer" order="AFTER">
+            select LAST_INSERT_ID()
+        </selectKey>
+		INSERT INTO
+		farmer_account
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.userId!=null">
+				user_id,
+			</if>
+			<if test="bean.name!=null">
+				name,
+			</if>
+			<if test="bean.sex!=null">
+				sex,
+			</if>
+			<if test="bean.phone!=null">
+				phone,
+			</if>
+			<if test="bean.location!=null">
+				location,
+			</if>
+			<if test="bean.totalAmount!=null">
+				total_amount,
+			</if>
+			<if test="bean.createId!=null">
+				create_id,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.userId!=null">
+				#{bean.userId},
+			</if>
+			<if test="bean.name!=null">
+				#{bean.name},
+			</if>
+			<if test="bean.sex!=null">
+				#{bean.sex},
+			</if>
+			<if test="bean.phone!=null">
+				#{bean.phone},
+			</if>
+			<if test="bean.location!=null">
+				#{bean.location},
+			</if>
+			<if test="bean.totalAmount!=null">
+				#{bean.totalAmount},
+			</if>
+			<if test="bean.createId!=null">
+				#{bean.createId},
+			</if>
+		</trim>
+	</insert>
+
+	<!--插入或者更新 (匹配有值的字段)-->
+	<insert id="insertOrUpdate" parameterType="com.demo.entity.pojo.FarmerAccount">
+		INSERT INTO
+		farmer_account
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.userId!=null">
+				user_id,
+			</if>
+			<if test="bean.name!=null">
+				name,
+			</if>
+			<if test="bean.sex!=null">
+				sex,
+			</if>
+			<if test="bean.phone!=null">
+				phone,
+			</if>
+			<if test="bean.location!=null">
+				location,
+			</if>
+			<if test="bean.totalAmount!=null">
+				total_amount,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.userId!=null">
+				#{bean.userId},
+			</if>
+			<if test="bean.name!=null">
+				#{bean.name},
+			</if>
+			<if test="bean.sex!=null">
+				#{bean.sex},
+			</if>
+			<if test="bean.phone!=null">
+				#{bean.phone},
+			</if>
+			<if test="bean.location!=null">
+				#{bean.location},
+			</if>
+			<if test="bean.totalAmount!=null">
+				#{bean.totalAmount},
+			</if>
+		</trim>
+		on DUPLICATE key update
+		<trim prefix=" " suffix="" suffixOverrides=",">
+			<if test="bean.name!=null">
+				name =values(name),
+			</if>
+			<if test="bean.sex!=null">
+				sex =values(sex),
+			</if>
+			<if test="bean.location!=null">
+				location =values(location),
+			</if>
+			<if test="bean.totalAmount!=null">
+				total_amount =values(total_amount),
+			</if>
+		</trim>
+	</insert>
+
+	<!--添加 (批量插入)-->
+	<insert id="insertBatch" parameterType="com.demo.entity.pojo.FarmerAccount">
+		insert into farmer_account(name,sex,phone,location,total_amount) values
+		<foreach collection="list" item="item" separator=","  >
+			(#{item.name},#{item.sex},#{item.phone},#{item.location},#{item.totalAmount})
+		</foreach>
+	</insert>
+
+	<!--批量插入或者更新-->
+	<insert id="insertOrUpdateBatch" parameterType="com.demo.entity.pojo.FarmerAccount">
+		insert into farmer_account(name,sex,phone,location,total_amount) values
+		<foreach collection="list" item="item" separator="," >
+			(#{item.name},#{item.sex},#{item.phone},#{item.location},#{item.totalAmount})
+		</foreach>
+		on DUPLICATE KEY update
+		user_id=values(user_id),name=values(name),sex=values(sex),phone=values(phone),location=values(location),total_amount=values(total_amount)
+	</insert>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		delete from farmer_account
+		<include refid="query_condition"/>
+	</delete>
+
+
+	<!--根据UserId查询-->
+	<select id="selectByUserId" resultMap="base_result_map">
+		select <include refid="base_column_list"/>  from farmer_account where user_id=#{userId}
+	</select>
+
+	<!--根据"UserId更新-->
+	<update id="updateByUserId" parameterType="com.demo.entity.pojo.FarmerAccount">
+		update farmer_account
+
+		<set>
+			<if test="bean.userId!=null">
+				user_id = #{bean.userId},
+			</if>
+			<if test="bean.name!=null">
+				name = #{bean.name},
+			</if>
+			<if test="bean.sex!=null">
+				sex = #{bean.sex},
+			</if>
+			<if test="bean.phone!=null">
+				phone = #{bean.phone},
+			</if>
+			<if test="bean.location!=null">
+				location = #{bean.location},
+			</if>
+			<if test="bean.totalAmount!=null">
+				total_amount = #{bean.totalAmount},
+			</if>
+			<if test="bean.createId!=null">
+				create_id = #{bean.createId},
+			</if>
+		</set>
+		where user_id=#{userId}
+	</update>
+
+	<!--根据"UserId删除-->
+	<delete id="deleteByUserId">
+		delete from farmer_account where user_id=#{userId}
+	</delete>
+
+	<!--根据Phone查询-->
+	<select id="selectByPhone" resultMap="base_result_map">
+		select <include refid="base_column_list"/>  from farmer_account where phone=#{phone}
+	</select>
+
+	<!--根据"Phone更新-->
+	<update id="updateByPhone" parameterType="com.demo.entity.pojo.FarmerAccount">
+		update farmer_account
+		<set>
+			<if test="bean.userId!=null">
+				user_id = #{bean.userId},
+			</if>
+			<if test="bean.name!=null">
+				name = #{bean.name},
+			</if>
+			<if test="bean.sex!=null">
+				sex = #{bean.sex},
+			</if>
+			<if test="bean.phone!=null">
+				phone = #{bean.phone},
+			</if>
+			<if test="bean.location!=null">
+				location = #{bean.location},
+			</if>
+			<if test="bean.totalAmount!=null">
+				total_amount = #{bean.totalAmount},
+			</if>
+		</set>
+		where phone=#{phone}
+	</update>
+
+	<!--根据"Phone删除-->
+	<delete id="deleteByPhone">
+		delete from farmer_account where phone=#{phone}
+	</delete>
+</mapper>

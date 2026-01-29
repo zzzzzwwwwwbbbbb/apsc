@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.demo.mappers.CategoryMapper">
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.demo.entity.pojo.Category">
+		<!--分类id-->
+		<id column="category_id" property="categoryId"/>
+		<!--分类名称-->
+		<result column="category_name" property="categoryName"/>
+		<!--0：农产品分类 1 作物分类-->
+		<result column="type" property="type"/>
+
+		<result column="create_id" property="createId"/>
+
+	</resultMap>
+
+	<!--通用sql查询-->
+	<sql id="base_column_list">
+		category_id,category_name,type,create_id
+	</sql>
+
+	<!--基础查询条件-->
+	<sql id="base_query_condition">
+		<if test="query.categoryId !=null">
+			and category_id=#{query.categoryId}
+		</if>
+		<if test="query.categoryName !=null and query.categoryName!=''">
+			and category_name=#{query.categoryName}
+		</if>
+		<if test="query.type !=null">
+			and type=#{query.type}
+		</if>
+		<if test="query.createId !=null">
+			and create_id=#{query.createId}
+		</if>
+	</sql>
+
+	<!--扩展的查询条件-->
+	<sql id="base_query_condition_extend">
+		<if test="query.categoryNameFuzzy !=null and query.categoryNameFuzzy !=''">
+			 and category_name like concat('%',#{query.categoryNameFuzzy},'%')
+		</if>
+
+	</sql>
+
+	<!--通用查询条件-->
+	<sql id="query_condition">
+		<where>
+			<include refid="base_query_condition"/>
+			<include refid="base_query_condition_extend"/>
+		</where>
+	</sql>
+
+	<!--查询列表-->
+	<select id="selectList" resultMap="base_result_map">
+		SELECT
+		<include refid="base_column_list"/>
+		FROM category
+		<include refid="query_condition"/>
+		<if test="query.orderBy!=null">
+            order by ${query.orderBy}
+        </if>
+		<if test="query.simplePage!=null">
+            limit #{query.simplePage.start},#{query.simplePage.end}
+        </if>
+	</select>
+
+	<!--查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer">
+		SELECT COUNT(1)
+		FROM category
+		<include refid="query_condition"/>
+	</select>
+
+	<!--插入 (匹配有值的字段)-->
+	<insert id="insert" parameterType="com.demo.entity.pojo.Category">
+		<selectKey keyProperty="bean.categoryId" resultType="Integer" order="AFTER">
+            select LAST_INSERT_ID()
+        </selectKey>
+		INSERT INTO
+		category
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.categoryId!=null">
+				category_id,
+			</if>
+			<if test="bean.categoryName!=null">
+				category_name,
+			</if>
+			<if test="bean.type!=null">
+				type,
+			</if>
+			<if test="bean.createId!=null">
+				create_id,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.categoryId!=null">
+				#{bean.categoryId},
+			</if>
+			<if test="bean.categoryName!=null">
+				#{bean.categoryName},
+			</if>
+			<if test="bean.type!=null">
+				#{bean.type},
+			</if>
+			<if test="bean.createId!=null">
+				#{bean.createId},
+			</if>
+		</trim>
+	</insert>
+
+	<!--插入或者更新 (匹配有值的字段)-->
+	<insert id="insertOrUpdate" parameterType="com.demo.entity.pojo.Category">
+		INSERT INTO
+		category
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.categoryId!=null">
+				category_id,
+			</if>
+			<if test="bean.categoryName!=null">
+				category_name,
+			</if>
+			<if test="bean.type!=null">
+				type,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.categoryId!=null">
+				#{bean.categoryId},
+			</if>
+			<if test="bean.categoryName!=null">
+				#{bean.categoryName},
+			</if>
+			<if test="bean.type!=null">
+				#{bean.type},
+			</if>
+		</trim>
+		on DUPLICATE key update
+		<trim prefix=" " suffix="" suffixOverrides=",">
+			<if test="bean.categoryName!=null">
+				category_name =values(category_name),
+			</if>
+			<if test="bean.type!=null">
+				type =values(type),
+			</if>
+		</trim>
+	</insert>
+
+	<!--添加 (批量插入)-->
+	<insert id="insertBatch" parameterType="com.demo.entity.pojo.Category">
+		insert into category(category_name,type) values
+		<foreach collection="list" item="item" separator=","  >
+			(#{item.categoryName},#{item.type})
+		</foreach>
+	</insert>
+
+	<!--批量插入或者更新-->
+	<insert id="insertOrUpdateBatch" parameterType="com.demo.entity.pojo.Category">
+		insert into category(category_name,type) values
+		<foreach collection="list" item="item" separator="," >
+			(#{item.categoryName},#{item.type})
+		</foreach>
+		on DUPLICATE KEY update
+		category_id=values(category_id),category_name=values(category_name),type=values(type)
+	</insert>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		delete from category
+		<include refid="query_condition"/>
+	</delete>
+
+
+	<!--根据CategoryId查询-->
+	<select id="selectByCategoryId" resultMap="base_result_map">
+		select <include refid="base_column_list"/>  from category where category_id=#{categoryId}
+	</select>
+
+	<!--根据"CategoryId更新-->
+	<update id="updateByCategoryId" parameterType="com.demo.entity.pojo.Category">
+		update category
+		<set>
+			<if test="bean.categoryId!=null">
+				category_id = #{bean.categoryId},
+			</if>
+			<if test="bean.categoryName!=null">
+				category_name = #{bean.categoryName},
+			</if>
+			<if test="bean.type!=null">
+				type = #{bean.type},
+			</if>
+			<if test="bean.createId!=null">
+				type = #{bean.createId},
+			</if>
+		</set>
+		where category_id=#{categoryId}
+	</update>
+
+	<!--根据"CategoryId删除-->
+	<delete id="deleteByCategoryId">
+		delete from category where category_id=#{categoryId}
+	</delete>
+
+	<update id="updateCategoryName">
+			UPDATE pesticides
+			SET category_name = #{categoryName}
+			WHERE category = #{categoryId};
+			UPDATE usage_records
+			SET type_name = #{categoryName}
+			WHERE type_id = #{categoryId};
+	</update>
+</mapper>

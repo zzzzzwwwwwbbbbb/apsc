@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.demo.mappers.InventoryChangeMapper">
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.demo.entity.pojo.InventoryChange">
+		<!--库存变动表-->
+		<id column="id" property="id"/>
+		<!--关联农药信息id-->
+		<result column="pesticide_id" property="pesticideId"/>
+		<!--0:购买 1：消耗-->
+		<result column="change_type" property="changeType"/>
+		<!--数量-->
+		<result column="quntity" property="quntity"/>
+		<!--变动日期-->
+		<result column="update_time" property="updateTime"/>
+		<!--相关文件-->
+		<result column="document" property="document"/>
+		<!--备注-->
+		<result column="remark" property="remark"/>
+
+		<result column="pesticide_name" property="pesticideName"/>
+		<result column="create_id" property="createId"/>
+
+	</resultMap>
+
+	<!--通用sql查询-->
+	<sql id="base_column_list">
+		id,pesticide_id,change_type,quntity,update_time,document,remark,pesticide_name,create_id
+	</sql>
+
+	<!--基础查询条件-->
+	<sql id="base_query_condition">
+		<if test="query.id !=null">
+			and id=#{query.id}
+		</if>
+		<if test="query.pesticideId !=null">
+			and pesticide_id=#{query.pesticideId}
+		</if>
+		<if test="query.changeType !=null">
+			and change_type=#{query.changeType}
+		</if>
+		<if test="query.quntity !=null">
+			and quntity=#{query.quntity}
+		</if>
+		<if test="query.updateTime !=null">
+			and update_time=#{query.updateTime}
+		</if>
+		<if test="query.document !=null and query.document!=''">
+			and document=#{query.document}
+		</if>
+		<if test="query.remark !=null and query.remark!=''">
+			and remark=#{query.remark}
+		</if>
+		<if test="query.pesticideName !=null and query.pesticideName!=''">
+			and pesticide_name=#{query.pesticideName}
+		</if>
+		<if test="query.createId !=null and query.createId!=''">
+			and create_id=#{query.createId}
+		</if>
+	</sql>
+
+	<!--扩展的查询条件-->
+	<sql id="base_query_condition_extend">
+		<if test="query.updateTimeStart !=null and query.updateTimeStart !=''">
+			<![CDATA[ and update_time>=str_to_date(#{query.updateTimeStart},'%Y-%m-%d') ]]>
+		</if>
+		<if test="query.updateTimeEnd !=null and query.updateTimeEnd !=''">
+			<![CDATA[ and update_time < date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval-1 day) ]]>
+		</if>
+		<if test="query.documentFuzzy !=null and query.documentFuzzy !=''">
+			 and document like concat('%',#{query.documentFuzzy},'%')
+		</if>
+		<if test="query.remarkFuzzy !=null and query.remarkFuzzy !=''">
+			 and remark like concat('%',#{query.remarkFuzzy},'%')
+		</if>
+		<if test="query.pesticideNameFuzzy !=null and query.pesticideNameFuzzy !=''">
+			and pesticide_name like concat('%',#{query.pesticideNameFuzzy},'%')
+		</if>
+	</sql>
+
+	<!--通用查询条件-->
+	<sql id="query_condition">
+		<where>
+			<include refid="base_query_condition"/>
+			<include refid="base_query_condition_extend"/>
+		</where>
+	</sql>
+
+	<!--查询列表-->
+	<select id="selectList" resultMap="base_result_map">
+		SELECT
+		<include refid="base_column_list"/>
+		FROM inventory_change
+		<include refid="query_condition"/>
+		<if test="query.orderBy!=null">
+            order by ${query.orderBy}
+        </if>
+		<if test="query.simplePage!=null">
+            limit #{query.simplePage.start},#{query.simplePage.end}
+        </if>
+	</select>
+
+	<!--查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer">
+		SELECT COUNT(1)
+		FROM inventory_change
+		<include refid="query_condition"/>
+	</select>
+
+	<!--插入 (匹配有值的字段)-->
+	<insert id="insert" parameterType="com.demo.entity.pojo.InventoryChange">
+
+		INSERT INTO
+		inventory_change
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				id,
+			</if>
+			<if test="bean.pesticideId!=null">
+				pesticide_id,
+			</if>
+			<if test="bean.changeType!=null">
+				change_type,
+			</if>
+			<if test="bean.quntity!=null">
+				quntity,
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time,
+			</if>
+			<if test="bean.document!=null">
+				document,
+			</if>
+			<if test="bean.remark!=null">
+				remark,
+			</if>
+			<if test="bean.pesticideName!=null">
+				pesticide_name,
+			</if>
+			<if test="bean.createId!=null">
+				create_id,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				#{bean.id},
+			</if>
+			<if test="bean.pesticideId!=null">
+				#{bean.pesticideId},
+			</if>
+			<if test="bean.changeType!=null">
+				#{bean.changeType},
+			</if>
+			<if test="bean.quntity!=null">
+				#{bean.quntity},
+			</if>
+			<if test="bean.updateTime!=null">
+				#{bean.updateTime},
+			</if>
+			<if test="bean.document!=null">
+				#{bean.document},
+			</if>
+			<if test="bean.remark!=null">
+				#{bean.remark},
+			</if>
+			<if test="bean.pesticideName!=null">
+				#{bean.pesticideName},
+			</if>
+			<if test="bean.createId!=null">
+				#{bean.createId},
+			</if>
+		</trim>
+	</insert>
+
+	<!--插入或者更新 (匹配有值的字段)-->
+	<insert id="insertOrUpdate" parameterType="com.demo.entity.pojo.InventoryChange">
+		INSERT INTO
+		inventory_change
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				id,
+			</if>
+			<if test="bean.pesticideId!=null">
+				pesticide_id,
+			</if>
+			<if test="bean.changeType!=null">
+				change_type,
+			</if>
+			<if test="bean.quntity!=null">
+				quntity,
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time,
+			</if>
+			<if test="bean.document!=null">
+				document,
+			</if>
+			<if test="bean.remark!=null">
+				remark,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				#{bean.id},
+			</if>
+			<if test="bean.pesticideId!=null">
+				#{bean.pesticideId},
+			</if>
+			<if test="bean.changeType!=null">
+				#{bean.changeType},
+			</if>
+			<if test="bean.quntity!=null">
+				#{bean.quntity},
+			</if>
+			<if test="bean.updateTime!=null">
+				#{bean.updateTime},
+			</if>
+			<if test="bean.document!=null">
+				#{bean.document},
+			</if>
+			<if test="bean.remark!=null">
+				#{bean.remark},
+			</if>
+		</trim>
+		on DUPLICATE key update
+		<trim prefix=" " suffix="" suffixOverrides=",">
+			<if test="bean.pesticideId!=null">
+				pesticide_id =values(pesticide_id),
+			</if>
+			<if test="bean.changeType!=null">
+				change_type =values(change_type),
+			</if>
+			<if test="bean.quntity!=null">
+				quntity =values(quntity),
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time =values(update_time),
+			</if>
+			<if test="bean.document!=null">
+				document =values(document),
+			</if>
+			<if test="bean.remark!=null">
+				remark =values(remark),
+			</if>
+		</trim>
+	</insert>
+
+	<!--添加 (批量插入)-->
+	<insert id="insertBatch" parameterType="com.demo.entity.pojo.InventoryChange">
+		insert into inventory_change(id,pesticide_id,change_type,quntity,update_time,document,remark) values
+		<foreach collection="list" item="item" separator=","  >
+			(#{item.id},#{item.pesticideId},#{item.changeType},#{item.quntity},#{item.updateTime},#{item.document},#{item.remark})
+		</foreach>
+	</insert>
+
+	<!--批量插入或者更新-->
+	<insert id="insertOrUpdateBatch" parameterType="com.demo.entity.pojo.InventoryChange">
+		insert into inventory_change(id,pesticide_id,change_type,quntity,update_time,document,remark) values
+		<foreach collection="list" item="item" separator="," >
+			(#{item.id},#{item.pesticideId},#{item.changeType},#{item.quntity},#{item.updateTime},#{item.document},#{item.remark})
+		</foreach>
+		on DUPLICATE KEY update
+		id=values(id),pesticide_id=values(pesticide_id),change_type=values(change_type),quntity=values(quntity),update_time=values(update_time),document=values(document),remark=values(remark)
+	</insert>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		delete from inventory_change
+		<include refid="query_condition"/>
+	</delete>
+
+
+	<!--根据Id查询-->
+	<select id="selectById" resultMap="base_result_map">
+		select <include refid="base_column_list"/>  from inventory_change where id=#{id}
+	</select>
+
+	<!--根据"Id更新-->
+	<update id="updateById" parameterType="com.demo.entity.pojo.InventoryChange">
+		update inventory_change
+		<set>
+			<if test="bean.id!=null">
+				id = #{bean.id},
+			</if>
+			<if test="bean.pesticideId!=null">
+				pesticide_id = #{bean.pesticideId},
+			</if>
+			<if test="bean.changeType!=null">
+				change_type = #{bean.changeType},
+			</if>
+			<if test="bean.quntity!=null">
+				quntity = #{bean.quntity},
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time = #{bean.updateTime},
+			</if>
+			<if test="bean.document!=null">
+				document = #{bean.document},
+			</if>
+			<if test="bean.remark!=null">
+				remark = #{bean.remark},
+			</if>
+			<if test="bean.pesticideName!=null">
+				remark = #{bean.pesticideName},
+			</if>
+			<if test="bean.createId!=null">
+				create_id = #{bean.createId},
+			</if>
+		</set>
+		where id=#{id}
+	</update>
+
+	<!--根据"Id删除-->
+	<delete id="deleteById">
+		delete from inventory_change where id=#{id}
+	</delete>
+</mapper>

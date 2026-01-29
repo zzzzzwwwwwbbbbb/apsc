@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.demo.mappers.UsageRecordsMapper">
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.demo.entity.pojo.UsageRecords">
+		<!--主键-->
+		<id column="id" property="id"/>
+		<!--关联农药信息id-->
+		<result column="pesticide_id" property="pesticideId"/>
+		<!--农作物名称-->
+		<result column="crop_name" property="cropName"/>
+		<!--使用日期-->
+		<result column="application_date" property="applicationDate"/>
+		<!--数量-->
+		<result column="quantity_used" property="quantityUsed"/>
+		<!--操作人员-->
+		<result column="operator" property="operator"/>
+		<!--备注-->
+		<result column="reamrk" property="reamrk"/>
+		<!--创建时间-->
+		<result column="create_time" property="createTime"/>
+		<!--更新时间-->
+		<result column="update_time" property="updateTime"/>
+		<!--农作物分类-->
+		<result column="crop_type" property="cropType"/>
+	</resultMap>
+
+	<!--通用sql查询-->
+	<sql id="base_column_list">
+		id,pesticide_id,crop_name,application_date,quantity_used,operator,reamrk,create_time,update_time,crop_type
+	</sql>
+
+	<!--基础查询条件-->
+	<sql id="base_query_condition">
+		<if test="query.id !=null">
+			and id=#{query.id}
+		</if>
+		<if test="query.pesticideId !=null">
+			and pesticide_id=#{query.pesticideId}
+		</if>
+		<if test="query.cropName !=null and query.cropName!=''">
+			and crop_name=#{query.cropName}
+		</if>
+		<if test="query.applicationDate !=null">
+			and application_date=#{query.applicationDate}
+		</if>
+		<if test="query.quantityUsed !=null">
+			and quantity_used=#{query.quantityUsed}
+		</if>
+		<if test="query.operator !=null and query.operator!=''">
+			and operator=#{query.operator}
+		</if>
+		<if test="query.reamrk !=null and query.reamrk!=''">
+			and reamrk=#{query.reamrk}
+		</if>
+		<if test="query.createTime !=null">
+			and create_time=#{query.createTime}
+		</if>
+		<if test="query.updateTime !=null">
+			and update_time=#{query.updateTime}
+		</if>
+		<if test="query.cropType !=null">
+			and crop_type=#{query.cropType}
+		</if>
+
+	</sql>
+
+	<!--扩展的查询条件-->
+	<sql id="base_query_condition_extend">
+		<if test="query.cropNameFuzzy !=null and query.cropNameFuzzy !=''">
+			 and crop_name like concat('%',#{query.cropNameFuzzy},'%')
+		</if>
+		<if test="query.applicationDateStart !=null and query.applicationDateStart !=''">
+			<![CDATA[ and application_date>=str_to_date(#{query.applicationDateStart},'%Y-%m-%d') ]]>
+		</if>
+		<if test="query.applicationDateEnd !=null and query.applicationDateEnd !=''">
+			<![CDATA[ and application_date < date_sub(str_to_date(#{query.applicationDateEnd},'%Y-%m-%d'),interval-1 day) ]]>
+		</if>
+		<if test="query.operatorFuzzy !=null and query.operatorFuzzy !=''">
+			 and operator like concat('%',#{query.operatorFuzzy},'%')
+		</if>
+		<if test="query.reamrkFuzzy !=null and query.reamrkFuzzy !=''">
+			 and reamrk like concat('%',#{query.reamrkFuzzy},'%')
+		</if>
+		<if test="query.createTimeStart !=null and query.createTimeStart !=''">
+			<![CDATA[ and create_time>=str_to_date(#{query.createTimeStart},'%Y-%m-%d') ]]>
+		</if>
+		<if test="query.createTimeEnd !=null and query.createTimeEnd !=''">
+			<![CDATA[ and create_time < date_sub(str_to_date(#{query.createTimeEnd},'%Y-%m-%d'),interval-1 day) ]]>
+		</if>
+		<if test="query.updateTimeStart !=null and query.updateTimeStart !=''">
+			<![CDATA[ and update_time>=str_to_date(#{query.updateTimeStart},'%Y-%m-%d') ]]>
+		</if>
+		<if test="query.updateTimeEnd !=null and query.updateTimeEnd !=''">
+			<![CDATA[ and update_time < date_sub(str_to_date(#{query.updateTimeEnd},'%Y-%m-%d'),interval-1 day) ]]>
+		</if>
+
+	</sql>
+
+	<!--通用查询条件-->
+	<sql id="query_condition">
+		<where>
+			<include refid="base_query_condition"/>
+			<include refid="base_query_condition_extend"/>
+		</where>
+	</sql>
+
+	<!--查询列表-->
+	<select id="selectList" resultMap="base_result_map">
+		SELECT
+		<include refid="base_column_list"/>
+		FROM usage_records
+		<include refid="query_condition"/>
+		<if test="query.orderBy!=null">
+            order by ${query.orderBy}
+        </if>
+		<if test="query.simplePage!=null">
+            limit #{query.simplePage.start},#{query.simplePage.end}
+        </if>
+	</select>
+
+	<!--查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer">
+		SELECT COUNT(1)
+		FROM usage_records
+		<include refid="query_condition"/>
+	</select>
+
+	<!--插入 (匹配有值的字段)-->
+	<insert id="insert" parameterType="com.demo.entity.pojo.UsageRecords">
+		<selectKey keyProperty="bean.id" resultType="Integer" order="AFTER">
+            select LAST_INSERT_ID()
+        </selectKey>
+		INSERT INTO
+		usage_records
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				id,
+			</if>
+			<if test="bean.pesticideId!=null">
+				pesticide_id,
+			</if>
+			<if test="bean.cropName!=null">
+				crop_name,
+			</if>
+			<if test="bean.applicationDate!=null">
+				application_date,
+			</if>
+			<if test="bean.quantityUsed!=null">
+				quantity_used,
+			</if>
+			<if test="bean.operator!=null">
+				operator,
+			</if>
+			<if test="bean.reamrk!=null">
+				reamrk,
+			</if>
+			<if test="bean.createTime!=null">
+				create_time,
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time,
+			</if>
+			<if test="bean.cropType!=null">
+				crop_type,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				#{bean.id},
+			</if>
+			<if test="bean.pesticideId!=null">
+				#{bean.pesticideId},
+			</if>
+			<if test="bean.cropName!=null">
+				#{bean.cropName},
+			</if>
+			<if test="bean.applicationDate!=null">
+				#{bean.applicationDate},
+			</if>
+			<if test="bean.quantityUsed!=null">
+				#{bean.quantityUsed},
+			</if>
+			<if test="bean.operator!=null">
+				#{bean.operator},
+			</if>
+			<if test="bean.reamrk!=null">
+				#{bean.reamrk},
+			</if>
+			<if test="bean.createTime!=null">
+				#{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				#{bean.updateTime},
+			</if>
+			<if test="bean.cropType!=null">
+				#{bean.cropType},
+			</if>
+		</trim>
+	</insert>
+
+	<!--插入或者更新 (匹配有值的字段)-->
+	<insert id="insertOrUpdate" parameterType="com.demo.entity.pojo.UsageRecords">
+		INSERT INTO
+		usage_records
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				id,
+			</if>
+			<if test="bean.pesticideId!=null">
+				pesticide_id,
+			</if>
+			<if test="bean.cropName!=null">
+				crop_name,
+			</if>
+			<if test="bean.applicationDate!=null">
+				application_date,
+			</if>
+			<if test="bean.quantityUsed!=null">
+				quantity_used,
+			</if>
+			<if test="bean.operator!=null">
+				operator,
+			</if>
+			<if test="bean.reamrk!=null">
+				reamrk,
+			</if>
+			<if test="bean.createTime!=null">
+				create_time,
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time,
+			</if>
+			<if test="bean.cropType!=null">
+				crop_type,
+			</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				#{bean.id},
+			</if>
+			<if test="bean.pesticideId!=null">
+				#{bean.pesticideId},
+			</if>
+			<if test="bean.cropName!=null">
+				#{bean.cropName},
+			</if>
+			<if test="bean.applicationDate!=null">
+				#{bean.applicationDate},
+			</if>
+			<if test="bean.quantityUsed!=null">
+				#{bean.quantityUsed},
+			</if>
+			<if test="bean.operator!=null">
+				#{bean.operator},
+			</if>
+			<if test="bean.reamrk!=null">
+				#{bean.reamrk},
+			</if>
+			<if test="bean.createTime!=null">
+				#{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				#{bean.updateTime},
+			</if>
+			<if test="bean.cropType!=null">
+				#{bean.cropType},
+			</if>
+		</trim>
+		on DUPLICATE key update
+		<trim prefix=" " suffix="" suffixOverrides=",">
+			<if test="bean.pesticideId!=null">
+				pesticide_id =values(pesticide_id),
+			</if>
+			<if test="bean.cropName!=null">
+				crop_name =values(crop_name),
+			</if>
+			<if test="bean.applicationDate!=null">
+				application_date =values(application_date),
+			</if>
+			<if test="bean.quantityUsed!=null">
+				quantity_used =values(quantity_used),
+			</if>
+			<if test="bean.operator!=null">
+				operator =values(operator),
+			</if>
+			<if test="bean.reamrk!=null">
+				reamrk =values(reamrk),
+			</if>
+			<if test="bean.createTime!=null">
+				create_time =values(create_time),
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time =values(update_time),
+			</if>
+			<if test="bean.cropType!=null">
+				crop_type =values(crop_type),
+			</if>
+		</trim>
+	</insert>
+
+	<!--添加 (批量插入)-->
+	<insert id="insertBatch" parameterType="com.demo.entity.pojo.UsageRecords">
+		insert into usage_records(pesticide_id,crop_name,application_date,quantity_used,operator,reamrk,create_time,update_time,crop_type) values
+		<foreach collection="list" item="item" separator=","  >
+			(#{item.pesticideId},#{item.cropName},#{item.applicationDate},#{item.quantityUsed},#{item.operator},#{item.reamrk},#{item.createTime},#{item.updateTime},#{item.cropType})
+		</foreach>
+	</insert>
+
+	<!--批量插入或者更新-->
+	<insert id="insertOrUpdateBatch" parameterType="com.demo.entity.pojo.UsageRecords">
+		insert into usage_records(pesticide_id,crop_name,application_date,quantity_used,operator,reamrk,create_time,update_time,crop_type) values
+		<foreach collection="list" item="item" separator="," >
+			(#{item.pesticideId},#{item.cropName},#{item.applicationDate},#{item.quantityUsed},#{item.operator},#{item.reamrk},#{item.createTime},#{item.updateTime},#{item.cropType})
+		</foreach>
+		on DUPLICATE KEY update
+		id=values(id),pesticide_id=values(pesticide_id),crop_name=values(crop_name),application_date=values(application_date),quantity_used=values(quantity_used),operator=values(operator),reamrk=values(reamrk),create_time=values(create_time),update_time=values(update_time),crop_type=values(crop_type)
+	</insert>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		delete from usage_records
+		<include refid="query_condition"/>
+	</delete>
+
+
+	<!--根据Id查询-->
+	<select id="selectById" resultMap="base_result_map">
+		select <include refid="base_column_list"/>  from usage_records where id=#{id}
+	</select>
+
+	<!--根据"Id更新-->
+	<update id="updateById" parameterType="com.demo.entity.pojo.UsageRecords">
+		update usage_records
+		<set>
+			<if test="bean.id!=null">
+				id = #{bean.id},
+			</if>
+			<if test="bean.pesticideId!=null">
+				pesticide_id = #{bean.pesticideId},
+			</if>
+			<if test="bean.cropName!=null">
+				crop_name = #{bean.cropName},
+			</if>
+			<if test="bean.applicationDate!=null">
+				application_date = #{bean.applicationDate},
+			</if>
+			<if test="bean.quantityUsed!=null">
+				quantity_used = #{bean.quantityUsed},
+			</if>
+			<if test="bean.operator!=null">
+				operator = #{bean.operator},
+			</if>
+			<if test="bean.reamrk!=null">
+				reamrk = #{bean.reamrk},
+			</if>
+			<if test="bean.createTime!=null">
+				create_time = #{bean.createTime},
+			</if>
+			<if test="bean.updateTime!=null">
+				update_time = #{bean.updateTime},
+			</if>
+			<if test="bean.cropType!=null">
+				crop_type = #{bean.cropType},
+			</if>
+		</set>
+		where id=#{id}
+	</update>
+
+	<!--根据"Id删除-->
+	<delete id="deleteById">
+		delete from usage_records where id=#{id}
+	</delete>
+</mapper>
